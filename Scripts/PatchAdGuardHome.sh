@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 
-script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+script_dir=$(dirname -- "$0")
+script_dir=$(cd -- "$script_dir" && pwd -P)
 patch_file="$script_dir/../Patches/luci-app-adguardhome-web-button.patch"
 feed=feeds/luci
 
@@ -11,7 +12,7 @@ if [ ! -r "$patch_file" ]; then
 fi
 
 if [ ! -d "$feed/applications/luci-app-adguardhome" ]; then
-    echo "找不到 $feed/applications/luci-app-adguardhome，请从已更新 feeds 的固件源码根目录运行。" >&2
+    echo "找不到 LuCI 软件包：$feed/applications/luci-app-adguardhome" >&2
     exit 1
 fi
 
