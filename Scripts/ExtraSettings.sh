@@ -92,6 +92,32 @@ PY_TARGETS
   rm -f "$archive"
   (cd "$src"; cargo --version; rustc --version; bpf-linker --version)
   rustup target list --installed --toolchain "$stable"
+  # Resolve the source pins to the same names rustup lists on this host.
+  resolve_toolchain() {
+    local active
+    active="$(RUSTUP_TOOLCHAIN="$1" rustup show active-toolchain)" || return 1
+    printf '%s\n' "${active%% *}"
+  }
+  keep_userspace="$(resolve_toolchain "$stable")"
+  keep_ebpf="$(resolve_toolchain "$nightly")"
+  installed="$(rustup toolchain list)"
+  toolchain_names="$(awk 'NF {print $1}' <<< "$installed")"
+  for required in "$keep_userspace" "$keep_ebpf"; do
+    if [[ -z "$required" ]] || ! grep -Fxq -- "$required" <<< "$toolchain_names"; then
+      echo "Cannot verify required Rust toolchain: $required" >&2
+      exit 1
+    fi
+  done
+
+  rustup default "$keep_userspace"
+  while IFS= read -r toolchain; do
+    case "$toolchain" in
+      "$keep_userspace"|"$keep_ebpf") continue ;;
+    esac
+    printf 'Removing unused Rust toolchain: %s\n' "$toolchain"
+    rustup toolchain uninstall "$toolchain"
+  done <<< "$toolchain_names"
+  rustup toolchain list
   # GitHub Actions starts a new shell for every step.
   if [[ -n "${GITHUB_ENV:-}" && -n "${GITHUB_PATH:-}" ]]; then
     printf 'CARGO_HOME=%s\nRUSTUP_HOME=%s\n' "$CARGO_HOME" "$RUSTUP_HOME" >> "$GITHUB_ENV"
