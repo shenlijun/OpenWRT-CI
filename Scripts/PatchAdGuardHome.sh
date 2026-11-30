@@ -69,7 +69,7 @@ widget = r'''		let port = '';
 			dom.content(status, getStatusValue(isRunning));
 			button = E('button', {
 				type: 'button', class: 'cbi-button', disabled: true,
-				style: 'height:28px;min-height:0;box-sizing:border-box;padding:0 10px;line-height:1',
+				style: 'display:inline-flex;align-items:center;justify-content:center;height:28px;min-height:0;box-sizing:border-box;padding:0 10px;line-height:normal',
 				click: () => {
 					refreshButton();
 					if (button.disabled) return;
@@ -101,6 +101,10 @@ widget = r'''		let port = '';
 
 '''
 source = js.read_text()
+# Upgrade the previous generated widget in place.
+previous_widget = widget.replace('display:inline-flex;align-items:center;justify-content:center;height:28px;min-height:0;box-sizing:border-box;padding:0 10px;line-height:normal', 'height:28px;min-height:0;box-sizing:border-box;padding:0 10px;line-height:1')
+if previous_widget in source:
+    source = source.replace(previous_widget, widget, 1)
 if widget not in source:
     start = '\t\tconst rendered = await map.render();'
     end = '\t\treturn rendered;'
