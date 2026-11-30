@@ -83,13 +83,34 @@ PY_TARGETS
   rustup toolchain install "$nightly" --profile minimal --component rust-src,llvm-tools
   # Same trusted pins file and same host binary as the upstream package workflow.
   source "$src/.github/ci/pins.env"
-  archive="$(mktemp --suffix=.tar.zst)"
-  curl -fLsS --retry 3 -o "$archive" \
-    "https://github.com/aya-rs/bpf-linker/releases/download/v${BPF_LINKER_VERSION}/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
-  printf '%s  %s\n' "$BPF_LINKER_SHA256" "$archive" | sha256sum -c -
-  mkdir -p "$CARGO_HOME/bin"
-  tar --zstd -xf "$archive" -C "$CARGO_HOME/bin"
-  rm -f "$archive"
+  bin_dir="$CARGO_HOME/bin"
+  linker="$bin_dir/bpf-linker"
+  stamp="$bin_dir/.honk-bpf-linker.sha256"
+  pin="$BPF_LINKER_VERSION $BPF_LINKER_SHA256"
+  current=''
+  if [[ -x "$linker" && -f "$stamp" ]]; then
+    digest="$(sha256sum < "$linker")"
+    current="$pin ${digest%% *}"
+  fi
+  if [[ -z "$current" || "$(< "$stamp")" != "$current" ]]; then
+    mkdir -p "$bin_dir"
+    stage="$(mktemp -d "$bin_dir/.honk-linker.XXXXXX")"
+    trap 'rm -rf -- "$stage"' EXIT
+    archive="$stage/linker.tar.zst"
+    curl -fLsS --retry 3 -o "$archive" \
+      "https://github.com/aya-rs/bpf-linker/releases/download/v${BPF_LINKER_VERSION}/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
+    printf '%s  %s\n' "$BPF_LINKER_SHA256" "$archive" | sha256sum -c -
+    tar --zstd -xf "$archive" -C "$stage"
+    [[ -f "$stage/bpf-linker" && -x "$stage/bpf-linker" ]]
+    "$stage/bpf-linker" --version
+    digest="$(sha256sum < "$stage/bpf-linker")"
+    printf '%s %s\n' "$pin" "${digest%% *}" > "$stage/stamp"
+    mv -fT "$stage/bpf-linker" "$linker"
+    mv -fT "$stage/stamp" "$stamp"
+    rm -rf -- "$stage"
+    trap - EXIT
+  fi
+  printf 'Using honk-pinned bpf-linker v%s (%s)\n' "$BPF_LINKER_VERSION" "$linker"
   (cd "$src"; cargo --version; rustc --version; bpf-linker --version)
   rustup target list --installed --toolchain "$stable"
   # Resolve the source pins to the same names rustup lists on this host.
