@@ -92,7 +92,7 @@ jobs:
           cd ./owrt
 
           $GITHUB_WORKSPACE/Scripts/ExtraSettings.sh
-          $GITHUB_WORKSPACE/Scripts/SetDoonaPalette.sh
+          $GITHUB_WORKSPACE/Scripts/CustomizeHonkUI.sh
           $GITHUB_WORKSPACE/Scripts/PatchAdGuardHome.sh
 
           rm -rf ./tmp* ./.config*
