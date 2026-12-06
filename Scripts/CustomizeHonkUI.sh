@@ -17,10 +17,10 @@ css = """
     justify-content: center;
     vertical-align: middle;
     box-sizing: border-box;
-    height: 28px;
+    height: auto;
     min-height: 0;
-    padding: 0 10px;
-    line-height: normal;
+    padding: 0.2em 0.65em;
+    line-height: 1.25;
 }
 """
 
@@ -100,12 +100,23 @@ changes = {
     service: insert(service, 'const STYLE = `', '/* OpenWRT-CI: compact honk status controls */', css),
     recipe: insert(recipe, 'export HONK_DOONA_DIR\n', '# OpenWRT-CI: default doona palette', palette),
 }
+old_css = css.replace('    height: auto;\n    min-height: 0;\n    padding: 0.2em 0.65em;\n    line-height: 1.25;', '    height: 28px;\n    min-height: 0;\n    padding: 0 10px;\n    line-height: normal;')
+changes[service] = changes[service].replace(old_css, css, 1)
 if '/* OpenWRT-CI: align honk status rows */' not in changes[service]:
     changes[service] = changes[service].replace(css, css + alignment, 1)
     if alignment not in changes[service]:
         sys.exit('Cannot locate the existing honk button CSS')
+spacing = """
+[data-field="cbid.honk.config._web_ui"]:has(.du-web-ui a.btn) {
+    padding-block-end: 0.35em;
+}
+"""
+if spacing not in changes[service]:
+    if alignment not in changes[service]:
+        sys.exit('Cannot locate the honk row alignment rules')
+    changes[service] = changes[service].replace(alignment, alignment + spacing, 1)
 for path, content in changes.items():
     if path.read_text() != content:
         path.write_text(content)
-print('Honk status buttons: 28px; doona default palette: glass/frosted')
+print('Honk status buttons: adaptive height; doona default palette: glass/frosted')
 PY
