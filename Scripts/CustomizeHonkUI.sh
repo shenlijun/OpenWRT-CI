@@ -24,6 +24,37 @@ css = """
 }
 """
 
+alignment = """
+/* OpenWRT-CI: align honk status rows */
+@media (min-width: 769px) {
+    :is([data-field="cbid.honk.config._status"],
+        [data-field="cbid.honk.config._version"],
+        [data-field="cbid.honk.config._web_ui"]):not(:has(.du-web-ui:empty)) {
+        display: flex;
+        align-items: center;
+    }
+    :is([data-field="cbid.honk.config._status"],
+        [data-field="cbid.honk.config._version"],
+        [data-field="cbid.honk.config._web_ui"]) > .cbi-value-title {
+        align-self: center;
+        margin-block: 0;
+        padding-block: 0;
+        line-height: normal;
+    }
+}
+[data-field="cbid.honk.config._status"] div:has(> #honk-status),
+[data-field="cbid.honk.config._version"] div:has(> button.btn),
+[data-field="cbid.honk.config._web_ui"] .du-web-ui:not(:empty) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+[data-field="cbid.honk.config._version"] [aria-live]:empty { display: none; }
+[data-field="cbid.honk.config._version"] [aria-live]:not(:empty),
+[data-field="cbid.honk.config._web_ui"] .cbi-value-description { flex-basis: 100%; }
+"""
+
 palette = """
 # OpenWRT-CI: default doona palette
 python3 - "$HONK_DOONA_DIR" <<'DOONA_PY'
@@ -69,6 +100,10 @@ changes = {
     service: insert(service, 'const STYLE = `', '/* OpenWRT-CI: compact honk status controls */', css),
     recipe: insert(recipe, 'export HONK_DOONA_DIR\n', '# OpenWRT-CI: default doona palette', palette),
 }
+if '/* OpenWRT-CI: align honk status rows */' not in changes[service]:
+    changes[service] = changes[service].replace(css, css + alignment, 1)
+    if alignment not in changes[service]:
+        sys.exit('Cannot locate the existing honk button CSS')
 for path, content in changes.items():
     if path.read_text() != content:
         path.write_text(content)
