@@ -1,0 +1,76 @@
+#!/bin/sh
+set -eu
+
+python3 - <<'PY'
+from pathlib import Path
+
+feed = Path('package/dae-packages')
+service = feed / 'luci-lib-daeuniverse/htdocs/luci-static/resources/daeuniverse/service.js'
+recipe = feed / 'honk/build.sh'
+css = """
+/* OpenWRT-CI: compact honk status controls */
+[data-field="cbid.honk.config._status"] button.btn,
+[data-field="cbid.honk.config._version"] button.btn,
+[data-field="cbid.honk.config._web_ui"] .du-web-ui a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    box-sizing: border-box;
+    height: 28px;
+    min-height: 0;
+    padding: 0 10px;
+    line-height: normal;
+}
+"""
+
+palette = """
+# OpenWRT-CI: default doona palette
+python3 - "$HONK_DOONA_DIR" <<'DOONA_PY'
+from pathlib import Path
+import re
+import sys
+
+standard = Path(sys.argv[1])
+filename = 'openwrt-default-palette.js'
+script = '''try {
+    if (localStorage.getItem('doona-palette') === null)
+        localStorage.setItem('doona-palette', 'glass/frosted');
+} catch {
+    // Browser storage may be unavailable.
+}
+'''
+for edition in (standard, standard.with_name(standard.name + '-lite')):
+    index = edition / 'index.html'
+    html = index.read_text()
+    tag = f'<script src="./{filename}"></script>'
+    if tag not in html:
+        first = re.search(r'<script\\b', html, re.IGNORECASE)
+        if first is None:
+            sys.exit(f'Cannot locate the first script in {index}')
+        html = html[:first.start()] + tag + '\\n' + html[first.start():]
+    (edition / filename).write_text(script)
+    index.write_text(html)
+DOONA_PY
+"""
+
+def insert(path, anchor, marker, block):
+    source = path.read_text()
+    if marker in source:
+        return source
+    if source.count(anchor) != 1:
+        sys.exit(f'Cannot uniquely locate {anchor!r} in {path}')
+    return source.replace(anchor, anchor + block, 1)
+
+import sys
+if not service.is_file() or not recipe.is_file():
+    sys.exit('Run from the firmware source root after ExtraSettings.sh has fetched dae-packages.')
+changes = {
+    service: insert(service, 'const STYLE = `', '/* OpenWRT-CI: compact honk status controls */', css),
+    recipe: insert(recipe, 'export HONK_DOONA_DIR\n', '# OpenWRT-CI: default doona palette', palette),
+}
+for path, content in changes.items():
+    if path.read_text() != content:
+        path.write_text(content)
+print('Honk status buttons: 28px; doona default palette: glass/frosted')
+PY
