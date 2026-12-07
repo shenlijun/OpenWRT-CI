@@ -115,6 +115,26 @@ if spacing not in changes[service]:
     if alignment not in changes[service]:
         sys.exit('Cannot locate the honk row alignment rules')
     changes[service] = changes[service].replace(alignment, alignment + spacing, 1)
+# Normalize the outer box even when action and disabled styles differ.
+metrics = """
+[data-field="cbid.honk.config._status"] button.btn,
+[data-field="cbid.honk.config._version"] button.btn,
+[data-field="cbid.honk.config._web_ui"] .du-web-ui a.btn {
+    font: inherit !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+    height: 1.85em !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 0.65em !important;
+    border-width: 1px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-block: 0 !important;
+}
+"""
+if metrics not in changes[service]:
+    changes[service] = changes[service].replace(spacing, spacing + metrics, 1)
 for path, content in changes.items():
     if path.read_text() != content:
         path.write_text(content)

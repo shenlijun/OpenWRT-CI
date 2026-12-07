@@ -69,7 +69,7 @@ widget = r'''		let port = '';
 			dom.content(status, getStatusValue(isRunning));
 			button = E('button', {
 				type: 'button', class: 'cbi-button', disabled: true,
-				style: 'display:inline-flex;align-items:center;justify-content:center;height:auto;min-height:0;box-sizing:border-box;padding:0.2em 0.65em;line-height:1.25',
+				style: 'display:inline-flex;align-items:center!important;justify-content:center!important;font:inherit!important;line-height:1!important;box-sizing:border-box!important;height:1.85em!important;min-height:0!important;max-height:none!important;padding:0 0.65em!important;border-width:1px!important;margin-block:0!important',
 				click: () => {
 					refreshButton();
 					if (button.disabled) return;
@@ -102,8 +102,8 @@ widget = r'''		let port = '';
 '''
 source = js.read_text()
 # Upgrade the previous generated widget in place.
-for old_style in ('display:inline-flex;align-items:center;justify-content:center;height:28px;min-height:0;box-sizing:border-box;padding:0 10px;line-height:normal', "height:28px;min-height:0;box-sizing:border-box;padding:0 10px;line-height:1"):
-    previous_widget = widget.replace('display:inline-flex;align-items:center;justify-content:center;height:auto;min-height:0;box-sizing:border-box;padding:0.2em 0.65em;line-height:1.25', old_style)
+for old_style in ('display:inline-flex;align-items:center;justify-content:center;height:auto;min-height:0;box-sizing:border-box;padding:0.2em 0.65em;line-height:1.25', 'display:inline-flex;align-items:center;justify-content:center;height:28px;min-height:0;box-sizing:border-box;padding:0 10px;line-height:normal', "height:28px;min-height:0;box-sizing:border-box;padding:0 10px;line-height:1"):
+    previous_widget = widget.replace('display:inline-flex;align-items:center!important;justify-content:center!important;font:inherit!important;line-height:1!important;box-sizing:border-box!important;height:1.85em!important;min-height:0!important;max-height:none!important;padding:0 0.65em!important;border-width:1px!important;margin-block:0!important', old_style)
     source = source.replace(previous_widget, widget, 1)
 if widget not in source:
     start = '\t\tconst rendered = await map.render();'
