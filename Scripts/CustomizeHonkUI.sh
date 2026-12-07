@@ -126,13 +126,20 @@ metrics = """
     height: 1.85em !important;
     min-height: 0 !important;
     max-height: none !important;
-    padding: 0 0.65em !important;
+    padding: 0.125em 0.65em 0 !important;
     border-width: 1px !important;
     align-items: center !important;
     justify-content: center !important;
     margin-block: 0 !important;
 }
 """
+previous_metrics = metrics.replace('padding: 0.125em 0.65em 0 !important;', 'padding: 0 0.65em !important;')
+changes[service] = changes[service].replace(previous_metrics, metrics, 1)
+old_metrics = metrics
+metrics = metrics.replace('height: 1.85em', 'height: 1.75em').replace(
+    'line-height: 1 !important', 'line-height: normal !important'
+).replace('padding: 0.125em 0.65em 0', 'padding: 0 0.625em')
+changes[service] = changes[service].replace(old_metrics, metrics, 1)
 if metrics not in changes[service]:
     changes[service] = changes[service].replace(spacing, spacing + metrics, 1)
 for path, content in changes.items():
