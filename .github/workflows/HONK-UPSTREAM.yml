@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   watch:
-    runs-on: ubuntu-latest
+    runs-on: RunnerHR
 
     steps:
       - name: Checkout OpenWRT-CI
