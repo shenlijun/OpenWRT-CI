@@ -14,7 +14,7 @@ env:
 
 jobs:
   owrt_core:
-    runs-on: Runner232
+    runs-on: RunnerHR
     steps:
       - name: Checkout Projects
         uses: actions/checkout@main
