@@ -23,8 +23,8 @@ sed -i 's/bootstrap/argon/' feeds/luci/collections/luci-light/Makefile
 
 ##golang
 sudo snap install --classic go
-rm -rf feeds/packages/lang/golang
-git clone https://github.com/kenzok8/golang -b 1.27 feeds/packages/lang/golang
+#rm -rf feeds/packages/lang/golang
+#git clone https://github.com/kenzok8/golang -b 1.27 feeds/packages/lang/golang
 ## End of golang
 
 ##dae/honk
