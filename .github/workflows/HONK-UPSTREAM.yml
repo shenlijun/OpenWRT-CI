@@ -2,7 +2,7 @@ name: Watch Honk tags
 
 on:
   schedule:
-    - cron: '0 18 * * *'
+    - cron: '6 16 * * *'
   workflow_dispatch:
 
 permissions:
