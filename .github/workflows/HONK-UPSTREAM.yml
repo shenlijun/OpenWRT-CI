@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   watch:
-    runs-on: RunnerHR
+    runs-on: Runner608
 
     steps:
       - name: Checkout OpenWRT-CI
