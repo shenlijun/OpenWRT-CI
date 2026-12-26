@@ -1,5 +1,5 @@
 # 源自[VIKINGYFY的OpenWRT-CI](https://github.com/VIKINGYFY/OpenWRT-CI)
-&emsp;&emsp;自用精简[ImmortalWrt固件](https://github.com/immortalwrt/immortalwrt)，随上游[honk](https://github.com/daeuniverse/honk)的tag更新自动编译。
+&emsp;&emsp;自用精简[ImmortalWrt固件](https://github.com/immortalwrt/immortalwrt)，随上游[honk](https://github.com/daeuniverse/honk)的tag更新自动编译。<br>
 &emsp;&emsp;&emsp;&emsp;<sub>将Scripts/honk-upstream.sh部署到本地用crontab定时触发，可避免Github定时任务的排队延迟
 
 &emsp;&emsp;仅包含[AdGuard Home](https://github.com/AdguardTeam/AdGuardHome)、[honk](https://github.com/daeuniverse/openwrt-packages)以及[WireGuard](https://github.com/orgs/WireGuard/)，支持IPv6。<br>
